@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoCall 1.2.0 — Configure screen (from APK)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ page chrome ============ */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  padding:26px 16px 44px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(0,150,136,.10), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(0,0,0,.07) 1px, transparent 0) 0 0/22px 22px,
+    #eceff1;
+  color:#1b1f22;
+  font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  -webkit-font-smoothing:antialiased;
+}
+body.dark{
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(206,155,41,.10), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1px, transparent 0) 0 0/22px 22px,
+    #0e1114;
+  color:#d7dde2;
+}
+.pagehead{width:min(100%,640px);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.pagehead h1{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:.02em;margin:0 0 6px}
+.pagehead p{margin:0;font-size:11.5px;line-height:1.6;opacity:.62;max-width:460px}
+.themebtn{
+  flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;
+  padding:7px 11px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.6);color:inherit;
+}
+body.dark .themebtn{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
+.themebtn:hover{border-color:#009688}
+
+/* ============ phone ============ */
+.phone{
+  flex:none;padding:10px;border-radius:46px;background:#0d0e10;
+  box-shadow:0 34px 70px -26px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;
+}
+.screen{
+  width:412px;height:915px;border-radius:37px;overflow:hidden;
+  display:flex;flex-direction:column;
+  font-family:'Roboto','Helvetica Neue',Arial,sans-serif;
+
+  /* ---- light palette: res/values/colors.xml ---- */
+  --on-surface:#000000;
+  --on-surface-secondary:#757575;
+  --section-title:#000000;
+  --field-bg:#ffffff;
+  --field-stroke:#e0e0e0;
+  --field-text:#000000;
+  --field-hint:#757575;
+  --divider:#e0e0e0;
+  --editor-icon:#434343;
+  --button-bg:#009688;
+  --button-text:#ffffff;
+  --badge-bg:#e0f2f1;
+  --badge-text:#00776a;
+  --warning:#da8846;
+  --grad-start:#ffffff;   /* list_gradient_start */
+  --grad-end:#ffffff;     /* list_gradient_end   */
+  --circle-back:rgba(0,0,0,.15);   /* circle_back_scrim #26000000 */
+  --primary:#009688;      /* @color/primary — day_chip_bg checked */
+
+  /* Material theme defaults (Theme.MaterialComponents.DayNight.NoActionBar) */
+  --m-primary:#6200ee;    /* ?attr/colorPrimary   */
+  --m-on-primary:#ffffff; /* ?attr/colorOnPrimary */
+  --m-on-surface:#000000; /* ?attr/colorOnSurface */
+  --switch-thumb-off:#fafafa;
+
+  background:linear-gradient(180deg,var(--grad-start),var(--grad-end));
+  color:var(--on-surface);
+}
+body.dark .screen{
+  --on-surface:#e1e1e1;
+  --on-surface-secondary:#a0a0a0;
+  --section-title:#ffffff;
+  --field-bg:#272727;
+  --field-stroke:rgba(255,255,255,.46);  /* #75ffffff */
+  --field-text:#ffffff;
+  --field-hint:#a0a0a0;
+  --divider:#333333;
+  --editor-icon:#efcf6b;
+  --button-bg:#d9d9d9;
+  --button-text:#272727;
+  --badge-bg:rgba(206,155,41,.20);       /* #33ce9b29 */
+  --badge-text:#ffc94a;
+  --warning:#ffb347;
+  --grad-start:#172d58;
+  --grad-end:#136b80;
+  --circle-back:rgba(255,255,255,.20);   /* #33ffffff */
+  --primary:#ce9b29;
+  --m-primary:#bb86fc;
+  --m-on-primary:#000000;
+  --m-on-surface:#e1e1e1;
+  --switch-thumb-off:#bdbdbd;
+}
+
+.ic{display:block;width:100%;height:100%;flex:none}
+
+/* ---- top bar (editor_top_bar, ?attr/actionBarSize = 56dp) ---- */
+.topbar{display:flex;align-items:center;margin:10px;height:56px;flex:none}
+.back-btn{
+  width:40px;height:40px;padding:8px;border:0;border-radius:50%;
+  background:var(--circle-back);color:var(--on-surface);cursor:pointer;flex:none;
+}
+.topbar-title{
+  flex:1;margin:0;text-align:center;font-size:20px;font-weight:700;
+  line-height:1.15;color:var(--on-surface);
+}
+.topbar-space{width:40px;height:40px;flex:none}
+
+/* ---- scroll body ---- */
+.content{flex:1;overflow-y:auto;padding-bottom:8px;scrollbar-width:thin}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:rgba(127,127,127,.35);border-radius:4px}
+
+/* ---- section (marginTop editor_card_gap 6dp, start 10dp, end 28dp) ---- */
+.section{margin:6px 28px 0 10px}
+.section:last-child{margin-bottom:16px}
+.section-title{
+  margin:0 0 8px 56px;               /* editor_title_start 56dp */
+  font-size:16px;font-weight:700;line-height:1.25;color:var(--section-title);
+}
+.section-row{display:flex;align-items:center}
+.section-icon{width:40px;height:40px;color:var(--editor-icon)}
+
+/* ---- field card (radius 16dp, stroke 1dp, padding 12dp) ---- */
+.card{
+  flex:1;min-width:0;margin-left:8px;padding:12px;
+  background:var(--field-bg);border:1px solid var(--field-stroke);border-radius:16px;
+}
+.field{
+  width:100%;padding:0;border:0;outline:none;background:transparent;
+  font-family:inherit;font-size:18px;line-height:1.3;color:var(--field-text);
+}
+.field::placeholder{color:var(--field-hint);opacity:1}
+.field-row{display:flex;align-items:center;gap:6px}
+.field-row .field{flex:1;min-width:0}
+.clear-btn{width:28px;height:28px;padding:5px;border:0;border-radius:50%;background:transparent;color:var(--field-hint);cursor:pointer;flex:none;display:grid;place-items:center}
+.clear-btn:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent);color:var(--on-surface)}
+.clear-btn[hidden]{display:none}
+.profile-name{margin-top:2px;font-size:14px;font-weight:700;line-height:1.3;color:var(--on-surface)}
+.profile-name[hidden]{display:none}
+.contact-row{display:flex;align-items:center}
+.contact-main{flex:1;min-width:0}
+.vdiv{width:1px;height:20px;margin:0 8px;background:var(--divider);flex:none}
+.icon-20{width:20px;height:20px;color:var(--editor-icon);flex:none;padding:0;border:0;background:none;cursor:pointer}
+.dt-row{display:flex;align-items:center;gap:8px}
+.dt-text{flex:1;font-size:14px;line-height:1.3;color:var(--field-text)}
+.icon-18{width:18px;height:18px;color:var(--editor-icon)}
+
+/* ---- SIM ---- */
+.sim-cards{display:flex;flex:1;min-width:0;margin-left:8px}
+.sim-card{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:12px;
+  background:var(--field-bg);border:1px solid var(--field-stroke);border-radius:16px;cursor:pointer}
+.sim-card:first-child{margin-right:4px}
+.sim-card:last-child{margin-left:4px}
+.sim-card span{font-size:14px;color:var(--on-surface)}
+.radio{
+  appearance:none;-webkit-appearance:none;margin:0;flex:none;
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid color-mix(in srgb,var(--on-surface) 60%,transparent);
+  background:transparent;cursor:pointer;position:relative;
+}
+.radio:checked{border-color:var(--m-primary)}
+.radio:checked::after{
+  content:"";position:absolute;inset:3px;border-radius:50%;background:var(--m-primary);
+}
+
+/* ---- call behavior ---- */
+.beh-card{display:flex;align-items:center}
+.beh-lines{flex:1;min-width:0}
+.beh-line{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;color:var(--on-surface)}
+.beh-line + .beh-line{margin-top:4px}
+.beh-edit{margin-left:8px;flex:none}
+
+/* ---- repeat toggle group (MaterialButtonToggleGroup, 12sp) ---- */
+.tgl{display:flex}
+.tgl button{
+  flex:1;min-width:0;height:40px;padding:0 2px;
+  font-family:inherit;font-size:12px;line-height:1.1;white-space:nowrap;
+  color:var(--m-primary);background:transparent;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--m-on-surface) 12%,transparent);
+  border-left-width:0;
+}
+.tgl button:first-child{border-left-width:1px;border-radius:4px 0 0 4px}
+.tgl button:last-child{border-radius:0 4px 4px 0}
+.tgl button[aria-pressed="true"]{
+  background:var(--m-primary);border-color:var(--m-primary);color:var(--m-on-primary);
+}
+.repeat-info{margin:8px 0 0;font-size:15px;line-height:1.3;color:var(--on-surface)}
+.repeat-info:empty{margin:0}
+
+.regular-options{margin-top:8px}
+.regular-options[hidden]{display:none}
+.chips{display:flex;gap:2px}
+.chip{
+  flex:1;min-width:0;height:36px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--on-surface);cursor:pointer;user-select:none;
+  border:1px solid var(--field-stroke);border-radius:18px;background:transparent;
+}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){background:var(--primary);border-color:var(--primary)}
+.chip:has(input:disabled){opacity:.42;cursor:default}
+
+.skip-block{margin-top:8px}
+.skip-title{font-size:14px;font-weight:700;line-height:1.3;color:var(--on-surface)}
+.skip-desc{font-size:12px;line-height:1.35;color:var(--on-surface-secondary)}
+
+.date-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--on-surface)}
+.date-row .ic{width:24px;height:24px;color:var(--editor-icon)}
+.date-row .grow{flex:1}
+.clear-end{width:40px;height:40px;padding:12px;border:0;background:none;color:var(--on-surface-secondary);cursor:pointer;flex:none}
+
+/* ---- switch (Material 2 SwitchMaterial) ---- */
+.switch{display:inline-flex;align-items:center;gap:12px;margin-top:8px;cursor:pointer;position:relative}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.track{
+  width:52px;height:32px;border-radius:16px;flex:none;position:relative;
+  background:color-mix(in srgb,var(--m-on-surface) 12%,transparent);
+  transition:background .15s;
+}
+.track::after{
+  content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;
+  background:var(--switch-thumb-off);box-shadow:0 1px 3px rgba(0,0,0,.35);
+  transition:transform .15s,background .15s;
+}
+.switch input:checked + .track{background:color-mix(in srgb,var(--m-primary) 50%,transparent)}
+.switch input:checked + .track::after{transform:translateX(20px);background:var(--m-primary)}
+.switch-label{font-size:12px;line-height:1.35;color:var(--on-surface);order:-1}
+
+/* ---- retry ---- */
+.retry-title{font-size:14px;font-weight:700;line-height:1.3;color:var(--on-surface)}
+.retry-desc{font-size:12px;line-height:1.35;color:var(--on-surface-secondary)}
+.retry-options[hidden]{display:none}
+.small-secondary{font-size:12px;line-height:1.35;color:var(--on-surface-secondary)}
+.mt8{margin-top:8px}
+.value-row{display:flex;align-items:center;margin-top:4px}
+.value-row .sp{flex:1}
+.value{font-size:16px;font-weight:700;color:var(--on-surface)}
+.badge{
+  margin-top:8px;padding:10px;border-radius:10px;
+  background:var(--badge-bg);color:var(--badge-text);
+  font-size:14px;font-weight:700;line-height:1.35;
+}
+
+/* ---- save ---- */
+.save{
+  flex:none;margin:0 10px;padding:16px 0;width:calc(100% - 20px);
+  border:0;border-radius:16px;background:var(--button-bg);color:var(--button-text);
+  font-family:inherit;font-size:16px;font-weight:700;line-height:1.25;cursor:pointer;
+}
+.save:active{filter:brightness(.94)}
+
+/* ---- caption ---- */
+.caption{width:min(100%,640px);font-size:11px;line-height:1.75;opacity:.62}
+.caption code{font-family:inherit;padding:1px 4px;border-radius:4px;background:rgba(127,127,127,.14)}
+
+@media (max-width:470px){ .phone{zoom:.85} }
+@media (max-width:400px){ .phone{zoom:.72} }
+@media (max-width:340px){ .phone{zoom:.6} }
+</style>
+</head>
+<body>
+
+<!-- ================= icon paths: exact vector drawables from the APK ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/></symbol>
+  <symbol id="i-title" viewBox="0 0 24 24"><path fill="currentColor" d="M5,4v3h5.5v12h3V7H19V4z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path fill="currentColor" d="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/></symbol>
+  <symbol id="i-contacts" viewBox="0 0 24 24"><path fill="currentColor" d="M20,0H4v2h16V0zM4,24h16v-2H4v2zM20,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2zM12,6.75c1.24,0 2.25,1.01 2.25,2.25S13.24,11.25 12,11.25 9.75,10.24 9.75,9 10.76,6.75 12,6.75zM17,17H7v-1.5c0,-1.67 3.33,-2.5 5,-2.5s5,0.83 5,2.5V17z"/></symbol>
+  <symbol id="i-datetime" viewBox="0 0 24 24"><path fill="currentColor" d="M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path fill="currentColor" d="M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25zM20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path fill="currentColor" d="M18,2h-8L4,8v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2z"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path fill="currentColor" d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="currentColor" d="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path fill="currentColor" d="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"/></symbol>
+  <symbol id="i-hangup" viewBox="0 0 24 24"><path fill="currentColor" d="M12,9c-1.6,0 -3.15,0.25 -4.6,0.72v3.1c0,0.39 -0.23,0.74 -0.56,0.9 -0.98,0.49 -1.87,1.12 -2.66,1.85 -0.18,0.18 -0.43,0.28 -0.7,0.28 -0.28,0 -0.53,-0.11 -0.71,-0.29L0.29,13.08c-0.18,-0.17 -0.29,-0.42 -0.29,-0.7 0,-0.28 0.11,-0.53 0.29,-0.71C3.34,8.78 7.46,7 12,7s8.66,1.78 11.71,4.67c0.18,0.18 0.29,0.43 0.29,0.71 0,0.28 -0.11,0.53 -0.29,0.71l-2.48,2.48c-0.18,0.18 -0.43,0.29 -0.71,0.29 -0.27,0 -0.52,-0.11 -0.7,-0.28 -0.79,-0.74 -1.69,-1.36 -2.67,-1.85 -0.33,-0.16 -0.56,-0.5 -0.56,-0.9v-3.1C15.15,9.25 13.6,9 12,9z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path fill="currentColor" d="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zM17,17H7v-3l-4,4 4,4v-3h12v-6h-2v4z"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path fill="currentColor" d="M17.65,6.35C16.2,4.9 14.21,4 12,4c-4.42,0 -7.99,3.58 -7.99,8s3.57,8 7.99,8c3.73,0 6.84,-2.55 7.73,-6h-2.08c-0.82,2.33 -3.04,4 -5.65,4 -3.31,0 -6,-2.69 -6,-6s2.69,-6 6,-6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4l-2.35,2.35z"/></symbol>
+  <symbol id="i-event" viewBox="0 0 24 24"><path fill="currentColor" d="M17,12h-5v5h5v-5zM16,1v2H8V1H6v2H5c-1.11,0 -1.99,0.9 -1.99,2L3,19c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2h-1V1h-2zM19,19H5V8h14v11z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/></symbol>
+</svg>
+
+<header class="pagehead">
+  <div>
+    <h1>AutoCall 1.2.0 &nbsp;·&nbsp; Configure</h1>
+    <p>Rendered from the APK: layout <code>activity_schedule_editor.xml</code>, its strings, colours, dimens, vector drawables and the default field values in <code>ActivityScheduleEditor</code>.</p>
+  </div>
+  <button class="themebtn" id="themeBtn" type="button">DARK</button>
+</header>
+
+<div class="phone">
+  <div class="screen">
+
+    <!-- ===== editor_top_bar ===== -->
+    <div class="topbar">
+      <button class="back-btn" type="button" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <h1 class="topbar-title">Configure</h1>
+      <span class="topbar-space"></span>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== Title ===== -->
+      <section class="section">
+        <h2 class="section-title">Title</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-title"/></svg>
+          <div class="card">
+            <div class="field-row">
+              <input class="field" id="titleInput" type="text" maxlength="35" placeholder="Title" aria-label="Title">
+              <button class="clear-btn" id="titleClear" type="button" aria-label="Clear title" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Enter phone or tap on image ===== -->
+      <section class="section">
+        <h2 class="section-title">Enter phone or tap on image</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-person"/></svg>
+          <div class="card">
+            <div class="contact-row">
+              <div class="contact-main">
+                <div class="field-row">
+                  <input class="field" id="phoneInput" type="tel" placeholder="Phone number" aria-label="Phone number">
+                  <button class="clear-btn" id="phoneClear" type="button" aria-label="Clear phone number" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+                </div>
+                <div class="profile-name" id="profileName" hidden></div>
+              </div>
+              <span class="vdiv"></span>
+              <button class="icon-20" id="contactsBtn" type="button" aria-label="Contacts"><svg class="ic"><use href="#i-contacts"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Date &amp; Time ===== -->
+      <section class="section">
+        <h2 class="section-title">Date &amp; Time</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-datetime"/></svg>
+          <div class="card">
+            <div class="dt-row">
+              <span class="dt-text">Tap to configure date and time</span>
+              <svg class="ic icon-18"><use href="#i-edit"/></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SIM Slot ===== -->
+      <section class="section">
+        <h2 class="section-title">SIM Slot</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-sim"/></svg>
+          <div class="sim-cards">
+            <label class="sim-card">
+              <input class="radio" type="radio" name="sim" value="1">
+              <span>Sim 1</span>
+            </label>
+            <label class="sim-card">
+              <input class="radio" type="radio" name="sim" value="2">
+              <span>Sim 2</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Call Behavior ===== -->
+      <section class="section">
+        <h2 class="section-title">Call Behavior</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-call"/></svg>
+          <div class="card beh-card">
+            <div class="beh-lines">
+              <div class="beh-line"><svg class="ic icon-18"><use href="#i-bell"/></svg><span>Tap to configure</span></div>
+              <div class="beh-line"><svg class="ic icon-18"><use href="#i-speaker"/></svg><span></span></div>
+              <div class="beh-line"><svg class="ic icon-18"><use href="#i-hangup"/></svg><span></span></div>
+            </div>
+            <svg class="ic icon-18 beh-edit"><use href="#i-edit"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Repeat ===== -->
+      <section class="section">
+        <h2 class="section-title">Repeat</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-repeat"/></svg>
+          <div class="card">
+            <div class="tgl" role="group" aria-label="Repeat">
+              <button type="button" data-mode="once"    aria-pressed="false">Once</button>
+              <button type="button" data-mode="daily"   aria-pressed="false">Daily</button>
+              <button type="button" data-mode="weekly"  aria-pressed="false">Weekly</button>
+              <button type="button" data-mode="monthly" aria-pressed="false">Monthly</button>
+              <button type="button" data-mode="regular" aria-pressed="false">Regular</button>
+            </div>
+            <p class="repeat-info" id="repeatInfo"></p>
+
+            <div class="regular-options" id="regularOptions" hidden>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" checked><span>Mo</span></label>
+                <label class="chip"><input type="checkbox" checked><span>Tu</span></label>
+                <label class="chip"><input type="checkbox" checked><span>We</span></label>
+                <label class="chip"><input type="checkbox" checked><span>Th</span></label>
+                <label class="chip"><input type="checkbox" checked><span>Fr</span></label>
+                <label class="chip"><input type="checkbox" disabled><span>Sa</span></label>
+                <label class="chip"><input type="checkbox" disabled><span>Su</span></label>
+              </div>
+
+              <div class="skip-block">
+                <div class="skip-title">Skip weekend</div>
+                <div class="skip-desc">No calls on Saturday and Sunday</div>
+                <label class="switch"><input type="checkbox" id="skipWeekend" checked><span class="track"></span></label>
+              </div>
+
+              <div class="date-row">
+                <svg class="ic"><use href="#i-event"/></svg>
+                <span>Start date</span>
+              </div>
+              <div class="date-row">
+                <svg class="ic"><use href="#i-event"/></svg>
+                <span class="grow">No end date set</span>
+                <button class="clear-end" type="button" aria-label="Clear end date"><svg class="ic"><use href="#i-close"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== If the call is not answered ===== -->
+      <section class="section">
+        <h2 class="section-title">If the call is not answered</h2>
+        <div class="section-row">
+          <svg class="ic section-icon"><use href="#i-retry"/></svg>
+          <div class="card">
+            <div class="retry-title">Retry</div>
+            <div class="retry-desc">Call again if nobody picks up</div>
+            <label class="switch"><input type="checkbox" id="retrySwitch"><span class="track"></span></label>
+
+            <div class="retry-options" id="retryOptions" hidden>
+              <div class="small-secondary">Try again after</div>
+              <div class="value-row"><span class="sp"></span><span class="value" id="intervalValue">10 min</span><span class="sp"></span></div>
+
+              <div class="small-secondary mt8">Number of calls</div>
+              <div class="value-row"><span class="sp"></span><span class="value" id="attemptsValue">3</span><span class="sp"></span></div>
+
+              <label class="switch"><input type="checkbox" id="stopOnAnswer"><span class="track"></span><span class="switch-label">Stop when answered</span></label>
+
+              <div class="badge" id="retryPreview"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+
+    <button class="save" type="button">Save schedule</button>
+  </div>
+</div>
+
+<p class="caption">
+  New-schedule defaults from <code>ActivityScheduleEditor.&lt;init&gt;</code>: RepeatMode.ONCE · interval 10 · attempts 3 · stopOnAnswer true · weekMask 31 (Mo–Fr) · skipWeekend true · simChoice AUTO. The toggle group starts with no tab selected (the layout has no <code>checkedButton</code>), so the Repeat line is empty until one is tapped — same as the APK. Weekday chips, the skip-weekend block and the retry options are <code>visibility="gone"</code> until their tab / switch is turned on.
+</p>
+
+<script>
+(function(){
+  /* ---------- repeat toggle group (onCreate$lambda$6 + refreshRepeatUi) ---------- */
+  var DESC = {once:'Calls one time', daily:'Every day', weekly:'Every week', monthly:'Every month', regular:'Chosen weekdays'};
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.tgl button'));
+  var info = document.getElementById('repeatInfo');
+  var regOpts = document.getElementById('regularOptions');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      info.textContent = DESC[b.dataset.mode];
+      regOpts.hidden = (b.dataset.mode !== 'regular');
+    });
+  });
+
+  /* ---------- skip weekend (applySkipWeekendUi: Sat/Sun disabled + alpha .42) ---------- */
+  var skip = document.getElementById('skipWeekend');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip input'));
+  function applySkipWeekend(){
+    chips[5].disabled = skip.checked;
+    chips[6].disabled = skip.checked;
+    if (skip.checked){ chips[5].checked = false; chips[6].checked = false; }
+  }
+  skip.addEventListener('change', applySkipWeekend);
+  applySkipWeekend();
+
+  /* ---------- retry (onCreate$lambda$15 + refreshRetryUi + RetryEngine.previewTimeline) ---------- */
+  var retrySwitch = document.getElementById('retrySwitch');
+  var retryOptions = document.getElementById('retryOptions');
+  var preview = document.getElementById('retryPreview');
+  var INTERVAL = 10, ATTEMPTS = 3;
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function previewTimeline(startMin, interval, attempts){
+    var out = [];
+    for (var i = 0; i < attempts; i++){
+      var m = (startMin + i * interval) % 1440;
+      out.push(pad(Math.floor(m / 60)) + ':' + pad(m % 60));
+    }
+    return out.join(' \u2192 ') + ' \u2192 stop';
+  }
+  function refreshRetry(){
+    var now = new Date();
+    preview.textContent = previewTimeline(now.getHours() * 60 + now.getMinutes(), INTERVAL, ATTEMPTS);
+  }
+  retrySwitch.addEventListener('change', function(){
+    retryOptions.hidden = !retrySwitch.checked;
+    if (retrySwitch.checked) refreshRetry();
+  });
+
+  /* ---------- clear (x) buttons for Title and Phone / contact name ---------- */
+  var titleInput = document.getElementById('titleInput');
+  var titleClear = document.getElementById('titleClear');
+  var phoneInput = document.getElementById('phoneInput');
+  var phoneClear = document.getElementById('phoneClear');
+  var profileName = document.getElementById('profileName');
+  var contactsBtn = document.getElementById('contactsBtn');
+
+  function syncClear(input, btn){ btn.hidden = input.value.length === 0; }
+  titleInput.addEventListener('input', function(){ syncClear(titleInput, titleClear); });
+  titleClear.addEventListener('click', function(){
+    titleInput.value = ''; syncClear(titleInput, titleClear); titleInput.focus();
+  });
+  phoneInput.addEventListener('input', function(){
+    if (phoneInput.value.length === 0){ profileName.hidden = true; profileName.textContent = ''; }
+    syncClear(phoneInput, phoneClear);
+  });
+  phoneClear.addEventListener('click', function(){
+    phoneInput.value = '';
+    profileName.hidden = true; profileName.textContent = '';
+    syncClear(phoneInput, phoneClear); phoneInput.focus();
+  });
+  /* tap on the contacts icon = pick a contact (demo): fills number + name, both cleared by the same x */
+  contactsBtn.addEventListener('click', function(){
+    phoneInput.value = '+91 98765 43210';
+    profileName.textContent = 'Ravi Kumar';
+    profileName.hidden = false;
+    syncClear(phoneInput, phoneClear);
+  });
+
+  /* ---------- page theme toggle (the app follows the system DayNight theme) ---------- */
+  var tb = document.getElementById('themeBtn');
+  tb.addEventListener('click', function(){
+    document.body.classList.toggle('dark');
+    tb.textContent = document.body.classList.contains('dark') ? 'LIGHT' : 'DARK';
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+    document.body.classList.add('dark');
+    tb.textContent = 'LIGHT';
+  }
+})();
+</script>
+</body>
+</html>
